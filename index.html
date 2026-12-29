@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0e11">
+<meta name="description" content="以 Redemptor X 为例，学习从机械分件、分层涂装到多角度渲染的硬表面建模方法。下载 Codex 技能与 Blender 5.2 工程。">
+<meta property="og:title" content="Redemptor X · 硬表面制作工作室">
+<meta property="og:description" content="九个视角看重型机甲。含 Blender 涂装工程、Codex 硬表面技能和九张彩色渲染图。">
+<meta property="og:image" content="https://carynyatesogu-ops.github.io/hard-surface-studio/front_beauty.png">
+<meta property="og:url" content="https://carynyatesogu-ops.github.io/hard-surface-studio/">
+<title>Redemptor X — 硬表面制作工作室</title>
+<link rel="preload" as="image" href="qian-douyin.png" fetchpriority="high">
+<link rel="preload" as="image" href="industry-wechat.png" fetchpriority="high">
+<link rel="preload" as="image" href="front_beauty.webp" fetchpriority="high">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ff5736' d='M1 11L20 1L39 11L20 21ZM1 15L20 25L39 15V21L20 31L1 21ZM1 25L20 35L39 25V31L20 40L1 31Z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0a0c0f;--pap:#f7f7f5;--text:#b0b6bd;--hair:#ffffff25;--accent:#ff5637;--pad:max(5.3vw,(100vw - 1660px)/2);--type:Consolas,'Courier New',monospace}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--pap);background:var(--ink);font:1rem/1.72 "Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+p,h1,h2,h3,figure{margin:0}
+a{color:inherit;text-decoration:none}
+button{color:inherit;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+button,a{touch-action:manipulation}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ff957d;outline-offset:4px}
+a,button{transition:background .2s,color .2s,border-color .2s}
+svg{display:block;flex:none}img{display:block;width:100%}::selection{color:#fff;background:#9d3927}
+header,.row,.brand,nav,.btn,.tools,.overline,.chapter,.specs,.actions,footer,.infobar,.call,.close{display:flex;align-items:center}
+header{height:80px;padding:0 var(--pad);position:relative;z-index:8;justify-content:space-between;background:#0c0e11;border-bottom:1px solid var(--hair)}
+.brand{gap:12px;font-weight:950;font-family:'Arial Black',Arial,sans-serif;line-height:1;letter-spacing:-.045em;font-size:1.26rem;white-space:nowrap}
+.brand svg{color:var(--accent);width:35px;height:35px}
+.brand b{font-weight:900;letter-spacing:.04em}
+nav{gap:clamp(26px,3.4vw,72px);height:100%;color:#b4bac2;font-weight:500;font-size:.94rem}
+nav a{height:100%;display:grid;align-items:center;position:relative}
+nav a:first-child{color:#fff}
+nav a:first-child:after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--accent)}
+nav a:hover,footer a:hover{color:var(--accent)}
+.topdl{font-size:.92rem;display:inline-flex;gap:12px;align-items:center;border:1px solid #ffffff47;padding:8px 18px;border-radius:3px;background:#ffffff03;font-weight:600}
+.topdl:hover,.expand:hover{background:#ffffff14;border-color:#ffffffaa}
+.hero{isolation:isolate;position:relative;overflow:hidden;background:#10151b}
+.main{height:clamp(540px,44.5vw,860px);display:flex;align-items:center;position:relative}
+.visual{position:absolute;inset:0;overflow:hidden;isolation:isolate;touch-action:pan-y;user-select:none}
+.shot{position:absolute;top:49%;left:75%;width:min(90vw,1720px);aspect-ratio:16/9;transform:translate(-50%,-50%);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 98%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 98%)}
+.shot img{height:100%;object-fit:cover;filter:contrast(1.07) brightness(1.11);pointer-events:none}
+.visual.detail .shot{left:73%;width:max(78vw,1050px);height:100%;top:50%;mask-image:linear-gradient(90deg,transparent 0%,#000 26%)}
+.visual.detail img{object-position:center}
+.visual:before,.visual:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1}
+.visual:before{background:linear-gradient(90deg,#090b0eee 0%,#0b0e11e8 23%,#0b0e118c 38%,#080d1000 53%),linear-gradient(0deg,#0a0c0f 0%,#0a0c0f30 16%,transparent 38%,transparent 84%,#0c0e1160 100%)}
+.visual:after{background:linear-gradient(#e0efff08 1px,transparent 1px),linear-gradient(90deg,#e0efff08 1px,transparent 1px);background-size:70px 70px;mask-image:linear-gradient(90deg,#0009,transparent 54%)}
+.visual.detail:before{background:linear-gradient(90deg,#080b0f 4%,#0a0d11f7 29%,#0b0e12a8 43%,transparent 65%),linear-gradient(0deg,#0a0c0f,transparent 26%)}
+.visual.changing img{animation:reveal .48s ease-out both}
+@keyframes reveal{from{opacity:.48;transform:scale(1.022)}to{opacity:1;transform:scale(1)}}
+.mark{width:30px;height:30px;position:absolute;z-index:3;display:grid;place-items:center;transform:translate(-50%,-50%);border:1px solid #ffffffaf;border-radius:50%;background:#0b0f1866;box-shadow:0 0 0 5px #0002}
+.mark span{position:absolute;left:38px;top:50%;transform:translateY(-50%);padding:4px 12px;border-radius:2px;opacity:0;transition:.2s;background:#111820;color:#fff;white-space:nowrap;pointer-events:none;font-size:.9rem}
+.mark:hover,.mark:focus-visible{background:var(--accent);border-color:var(--accent)}
+.mark:hover span,.mark:focus-visible span{opacity:1}
+.mark:after,.mark:before{content:"";background:white;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:11px;height:1.5px}
+.mark:before{transform:translate(-50%,-50%) rotate(90deg)}
+.visual:not(.front) .mark{display:none}
+.gun{left:29.5%;top:43%}.chest{left:48.6%;top:40.5%}.leg{left:59.5%;top:73.5%}
+.info{margin-left:var(--pad);width:min(36.7vw,688px);position:relative;z-index:2;pointer-events:none;padding-bottom:1.1vw}
+.info>*{pointer-events:auto}
+.overline,.chapter{gap:13px;color:#fc7153;font:600 .89rem/1.2 var(--type);letter-spacing:.13em;text-transform:uppercase}
+.bars{width:22px;height:14px;display:inline-block;background:repeating-linear-gradient(90deg,var(--accent) 0 4px,transparent 4px 8px);transform:skewX(-20deg);margin-left:3px}
+.overline i{color:#89929d;font-style:normal;letter-spacing:.07em;display:flex;gap:13px;align-items:center}
+.overline i:before{content:"";display:block;width:1px;background:#ffffff4a;height:12px}
+h1{margin:clamp(20px,2vw,39px) 0 0;font-size:clamp(1.8rem,2.45vw,3.4rem);font-weight:700;line-height:1.23;letter-spacing:.03em}
+.title{color:#f2f2ef;width:100%;margin-bottom:clamp(14px,1.48vw,30px);overflow:visible}
+.info p{font-size:clamp(1rem,1.13vw,1.3rem);color:#b9c0c9;line-height:1.85;margin:1.15em 0 0;max-width:29em;text-wrap:pretty}
+.actions{gap:13px;margin-top:clamp(23px,2.25vw,45px);flex-wrap:wrap}
+.btn{padding:0 clamp(17px,1.8vw,36px);height:54px;gap:11px;line-height:1;justify-content:center;white-space:nowrap;font-weight:650;letter-spacing:.02em;border-radius:3px}
+.primary{color:white;background:#e94729;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.primary:hover{background:#ff5c3e}
+.secondary{background:#15191e88;border:1px solid #ffffff52}
+.secondary:hover{border-color:#fff;background:#ffffff11}
+.specs{margin-top:18px;gap:12px;color:#a2abb5;font:.89rem/1.45 var(--type);letter-spacing:.025em}
+.specs i{height:3px;width:3px;background:#626d78;border-radius:50%}
+.infobar{position:absolute;bottom:1rem;right:var(--pad);z-index:4;gap:15px;font-size:.93rem}
+.infobar em{font:normal .94rem var(--type);color:#9fa9b5}
+.infobar em b{color:#fff;font-size:1.12rem}
+.expand,.close{display:grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff45;border-radius:50%;background:#10131766}
+.film{padding:8px var(--pad) clamp(30px,4vw,68px);background:#0a0c0f;position:relative}
+.strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(7px,.73vw,16px)}
+.thumb{background:#21272e;position:relative;overflow:hidden;aspect-ratio:1.65;isolation:isolate;border-radius:3px}
+.thumb img{height:100%;object-fit:cover;opacity:.74;transform:scale(1.12);transition:transform .4s,opacity .24s}
+.thumb:nth-child(-n+3) img{transform:scale(1.2)}
+.thumb:after{content:"";position:absolute;inset:0;border:1px solid #ffffff21;border-radius:inherit}
+.thumb[aria-pressed="true"]:after{border:2px solid var(--accent)}
+.thumb:hover img,.thumb[aria-pressed="true"] img{opacity:1}
+.thumb:hover img{transform:scale(1.26)}
+.thumb span{position:absolute;bottom:0;left:0;right:0;text-align:left;padding:17px 10px 7px;font-size:.86rem;color:#e6e7e9;line-height:1.1;background:linear-gradient(transparent,#080a0de0);text-shadow:0 1px 2px #000}
+.thumb[aria-pressed=true] span{color:white}
+.section{padding:clamp(64px,7.3vw,135px) var(--pad);border-top:1px solid var(--hair)}
+.study{background:#111419;display:grid;grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);align-items:center;gap:6vw}
+.study figure{aspect-ratio:1.25;background:#181b21;overflow:hidden;position:relative}
+.study img{width:100%;height:100%;object-fit:cover}
+.study figcaption{position:absolute;bottom:1.4rem;left:1.4rem;text-transform:uppercase;letter-spacing:.1em;font:.875rem var(--type);color:#fff;background:#0e1419d9;padding:8px 14px}
+h2{margin:20px 0 32px;font-size:clamp(1.9rem,3vw,3.8rem);line-height:1.15;letter-spacing:-.035em}
+.chapter:before{content:"";height:2px;width:31px;background:var(--accent)}
+details{border-top:1px solid var(--hair)}
+details:last-child{border-bottom:1px solid var(--hair)}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;font-weight:600;font-size:clamp(1.05rem,1.3vw,1.5rem);padding:1em 0;line-height:1.45}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';color:#8995a3;font:400 1.45rem var(--type)}
+details[open] summary:after{content:'−';color:var(--accent)}
+details p{padding:0 1.3rem 1.6rem 0;color:var(--text);line-height:1.9}
+.guide{display:grid;grid-template-columns:1fr 1.3fr;align-items:start;gap:7vw}
+.guide p{color:var(--text);max-width:36em}
+.guide p+p{margin-top:12px}
+code{color:#e2e7ed;font:1rem var(--type);overflow-wrap:anywhere}
+.prompt{border-top:2px solid var(--accent);background:#14181d;padding:clamp(22px,2.2vw,42px);overflow-wrap:anywhere}
+.row{justify-content:space-between;gap:15px;margin:0 0 21px}
+#copy{display:inline-flex;align-items:center;gap:7px;color:#ff896f;font-size:.94rem}
+#prompt{color:#d9dde2;line-height:1.95;user-select:all}
+#prompt b{font:1rem var(--type);color:#ff8b73}
+footer{padding:2rem var(--pad);border-top:1px solid var(--hair);gap:1em;justify-content:space-between;color:#969ea9;font-size:.9rem;flex-wrap:wrap}
+footer a{color:#cbd4de;border-bottom:1px solid #ffffff4f}
+footer .tools{gap:24px}
+dialog{padding:0;max-width:100vw;max-height:100dvh;width:100vw;height:100dvh;background:#080a0e;border:none;margin:0;color:white}
+dialog::backdrop{background:#080a0e}
+dialog[open]{display:flex;flex-direction:column;justify-content:center;align-items:center}
+dialog img{max-width:100%;max-height:calc(100dvh - 120px);object-fit:contain;touch-action:pan-y}
+dialog .row{width:min(92%,1500px);margin:14px auto}dialog .close{position:absolute;top:24px;right:24px}
+dialog a{text-decoration:underline}
+#status{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1b2128;border:1px solid #ffffff37;color:white;font-size:.96rem;padding:12px 22px;z-index:99;max-width:94vw;width:max-content;border-radius:5px;box-shadow:0 6px 28px #0006}
+#status:empty{display:none}
+@media(min-width:1930px){.shot{left:calc(50% + 480px)}.visual.detail .shot{width:1580px;left:calc(50% + 430px)}}
+@media(max-width:1120px) and (min-width:901px){.main{height:500px}.info{width:39vw}.title{width:92%}.info p{font-size:1rem}.actions{gap:9px}.btn{height:49px;padding:0 14px;gap:8px;font-size:.94rem}.specs{font-size:.82rem}.thumb span{font-size:.8rem;padding:13px 7px 6px}}
+@media(max-width:900px){
+ :root{--pad:5.5vw}header{height:65px}.brand{font-size:1rem;gap:9px}.brand svg{width:27px;height:27px}.topdl{font-size:.88rem;padding:6px 12px;gap:8px}nav{display:none}
+ .main{height:auto;display:grid;grid-template-areas:"t" "m" "b";grid-template-columns:minmax(0,1fr);padding-top:29px;background:linear-gradient(#10151b,#0a0c0f)}
+ .info{display:contents}.heading{grid-area:t;padding:0 var(--pad);z-index:2}
+ .visual{grid-area:m;position:relative;inset:auto;width:100%;height:min(74vw,515px);margin:-2vw 0 -2vw}
+ .shot,.visual.detail .shot{width:min(145vw,1012px);top:50%;left:56%;height:auto;mask-image:none}
+ .visual.detail .shot{width:100%;height:100%;left:50%}
+ .visual:before,.visual.detail:before{background:linear-gradient(#10151b 0%,transparent 14%,transparent 75%,#0a0c0f 100%)}
+ .visual:after{display:none}.mark{width:24px;height:24px}.mark span{display:none}
+ .copyblock{grid-area:b;position:relative;padding:0 var(--pad);z-index:2}
+ .overline{font-size:.83rem}.title{margin:0;width:min(86%,510px)}
+ h1{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:16px 0 0;font-size:clamp(1.3rem,4.2vw,1.88rem)}
+ .info p{display:none}.infobar{grid-area:m;bottom:3vw;right:var(--pad);font-size:.86rem;gap:10px}.infobar em{font-size:.85rem}.expand{width:36px;height:36px}
+ .actions{margin-top:13px;flex-wrap:nowrap;gap:12px}.btn{height:50px;flex:1;padding:0 12px;gap:9px}.primary{flex:1.25}.specs{margin:14px auto 23px;justify-content:center;font-size:.84rem}
+ .strip{display:flex;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#505459 transparent;padding:3px var(--pad) 10px;gap:10px;scroll-snap-type:x proximity}
+ .thumb{flex:0 0 120px;scroll-snap-align:center}.thumb span{font-size:.86rem}.film{padding:0 0 22px}
+ .study,.guide{grid-template-columns:1fr;gap:31px}.study figure{aspect-ratio:16/9;grid-row:2}.section{padding:51px var(--pad)}h2{margin:16px 0 24px}footer{padding:28px var(--pad)}
+}
+@media(max-width:535px){
+ header{height:59px}.main{padding-top:23px}.title{width:100%}h1{gap:11px;font-size:1.28rem}.overline{font-size:.77rem;gap:10px}.bars{height:11px}
+ .visual{height:80vw;margin:-2vw 0 0}.shot{width:153vw;left:57.4%}.thumb{flex-basis:108px}.btn{font-size:.916rem;height:48px;gap:7px;padding:0 7px}
+ .specs{gap:8px;font-size:.8rem}.info{margin:0}.topdl{padding:5px 10px}.actions{gap:9px;margin-top:6px}
+ .infobar{bottom:4.5vw}.infobar em{display:none}.close{top:15px;right:12px}.row{margin-bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.visual.back .shot,.visual.angle .shot{left:calc(50% + min(14vw,265px))}
+.visual.angle .shot{width:min(82vw,1570px)}
+.visual:not(.detail) .shot img{mask-image:linear-gradient(transparent 0%,black 7%,black 92%,transparent 100%)}
+.visual.back .shot,.visual.angle .shot{mask-image:linear-gradient(90deg,transparent,#000 29%,#000 98%)}
+.specs span{white-space:nowrap}
+#download[aria-busy=true]{cursor:progress}
+#download[aria-busy=true] svg{animation:working 1s ease-in-out infinite alternate}
+@keyframes working{from{opacity:.3}to{opacity:1}}
+@media(max-width:1120px) and (min-width:901px){.main{height:max(463px,46vw)}.info p{font-size:.96rem}.infobar{bottom:9px}}
+@media(max-width:900px){
+ .visual.back .shot{left:40%;width:min(145vw,1012px)}.visual.angle .shot{left:42%;width:min(132vw,899px)}
+ .visual.back .shot,.visual.angle .shot{mask-image:none}
+ .strip{scrollbar-width:none;padding-bottom:6px}.strip::-webkit-scrollbar{display:none}
+ .thumb span{font-size:.79rem}
+ .infobar{bottom:4.3vw}
+ .info{pointer-events:auto}
+}
+@media(max-width:535px){
+ .visual{margin:-1vw 0 0;height:84vw}.shot{width:150vw;left:58.8%;top:46%}
+ .visual.back .shot{width:147vw;left:40%}.visual.angle .shot{width:132vw;left:42%}
+ .infobar{bottom:2.3vw}.guide>*{min-width:0}
+ .info p{display:none}dialog .row{font-size:.87rem;gap:8px;flex-wrap:wrap}dialog .row button,dialog .row a{white-space:nowrap}
+}
+@media(max-width:365px){
+ .specs{gap:6px;font-size:clamp(.64rem,3.25vw,.74rem);letter-spacing:0}.btn{font-size:.8rem;padding:0 6px;gap:5px;height:44px}
+ .brand{gap:6px;font-size:.86rem}.brand svg{width:24px}.topdl{font-size:.8rem;padding:5px 8px;gap:6px}
+ .btn svg,.topdl svg{width:16px}.infobar{font-size:.75rem;gap:8px;bottom:1.7vw}.expand{width:32px;height:32px}
+ dialog .row{display:grid;grid-template-columns:auto 1fr auto;text-align:center}dialog .row a{grid-column:1/-1;margin-top:12px}
+}
+/* Two routes to the creator community */
+#community,#codeView{--red:#ff684a;border:1px solid #ffffff32;border-radius:12px;background:#11161d;color:#f9f9f9;box-shadow:0 30px 110px #000a;
+ margin:auto;width:min(987px,95vw);height:max-content;max-height:calc(100dvh - 22px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#community[open],#codeView[open]{display:block;animation:invite-in .24s ease-out}
+@keyframes invite-in{from{opacity:.25;transform:translateY(7px)}to{opacity:1;transform:none}}
+#community::backdrop,#codeView::backdrop{background:#04070bbc;backdrop-filter:blur(6px)}
+.invite-panel,.code-card{position:relative;isolation:isolate}
+.invite-panel{padding:54px clamp(25px,3.6vw,48px) 42px;display:grid;grid-template-columns:minmax(0, .82fr) minmax(0,1.18fr);grid-template-areas:'lead codes' 'skip codes';gap:14px clamp(23px,3.5vw,46px);
+ background:linear-gradient(91deg,#12171dfc 3%,#121820de 43%,#10151cc7),linear-gradient(0deg,#121820eb,transparent),url('plasma_beauty.webp') 60% center/cover}
+.invite-panel:before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#ff5940 0 24%,transparent 52%)}
+.invite-close{display:grid;place-items:center;position:absolute;top:11px;right:11px;width:36px;height:36px;z-index:2;border-radius:50%;background:#13181e66;border:1px solid #ffffff30;color:#d5dce3}
+.invite-close:hover{color:#fff;background:#303741;border-color:#ffffff88}
+.invite-lead{grid-area:lead;align-self:end}
+.community-tag,.dy-id,#copyAccount,.channel h3{display:flex;align-items:center}
+.community-tag{gap:10px;font-size:.96rem;letter-spacing:.12em;font-weight:650;color:#ff856a}
+#creator{font:900 clamp(2.4rem,4.65vw,3.3rem)/1.2 'Microsoft YaHei','PingFang SC',sans-serif;margin:14px 0 15px}
+#creator span{font-family:'Arial Black',Arial,sans-serif;letter-spacing:-.055em;color:var(--red);margin:0 .08em 0 .04em}
+#inviteText{font-size:1rem;line-height:1.86;text-wrap:pretty;color:#cdd4de}
+.dy-id{font-size:.94rem;color:#aeb8c4;gap:10px;margin-top:18px}
+#douyinID{user-select:all;font:600 1.13rem var(--type);letter-spacing:.01em;color:white}
+#copyAccount{gap:6px;line-height:1;color:#ff886d;background:#ff76510d;border-radius:4px;padding:9px 10px;font-size:.9rem;min-height:34px}
+#copyAccount:hover{background:#fc704724}
+.qr-pair{grid-area:codes;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.25vw,32px);align-self:center}
+.channel{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.channel h3{font-size:1.205rem;gap:9px;font-weight:650;line-height:1.35;justify-content:center}
+.scan{margin:18px auto 0;width:100%;max-width:228px;aspect-ratio:1;display:block;cursor:zoom-in;position:relative}
+.scan:after{content:"";inset:0;position:absolute;background:linear-gradient(currentColor,currentColor) top left,linear-gradient(currentColor,currentColor) top right,linear-gradient(currentColor,currentColor) bottom left,linear-gradient(currentColor,currentColor) bottom right,linear-gradient(currentColor,currentColor) top left,linear-gradient(currentColor,currentColor) top right,linear-gradient(currentColor,currentColor) bottom left,linear-gradient(currentColor,currentColor) bottom right;background-repeat:no-repeat;background-size:16px 2px,16px 2px,16px 2px,16px 2px,2px 16px,2px 16px,2px 16px,2px 16px;pointer-events:none;color:#ff8368;transition:color .16s}
+.scan:hover:after{color:white}
+.crop{display:block;position:relative;aspect-ratio:1;width:100%;overflow:hidden;margin:auto}
+.crop img{position:absolute;max-width:none;max-height:none;height:auto;object-fit:fill;touch-action:auto}
+.crop.douyin{width:92%;mask-image:radial-gradient(circle closest-side,#000 99%,transparent 99.9%),radial-gradient(circle closest-side at 80.3% 19.8%,#000 53%,transparent 54%)}
+.douyin img{top:-33.55%;left:-28.15%;width:156.28%}
+.crop.wechat{background:#191919}
+.wechat img{width:132.64%;left:-16.32%;top:-58.565%}
+.scan-hint{margin:12px 0 14px;line-height:1.5;color:#c0cbd5;font-size:.9rem}
+.scan-hint span+span{display:none}.channel .scan{flex:none}.channel .scan-hint{flex:1}
+#community a,#codeView a{text-decoration:none}
+.qr-pair .btn{flex:0 0 44px;min-height:44px;padding:0 8px;height:44px;width:100%;max-width:228px;gap:7px;font-size:.97rem;letter-spacing:0}
+.see-work{grid-area:skip;color:#b6bfca;text-decoration:underline;text-decoration-color:#ffffff4a;text-underline-offset:4px;font-size:.92rem;justify-self:start;align-self:start;padding:3px 0}
+.see-work:hover,.join-dy:hover{color:#ff856a}
+.join-dy{font-size:inherit;color:#c8d1db;white-space:nowrap}
+footer .join-dy{border-bottom:1px solid #ffffff4f}
+footer .tools{flex-wrap:wrap}
+#codeView{width:min(94vw,514px);overflow:auto}
+.code-card{text-align:center;padding:28px 18px 17px}
+#codeTitle{margin:0 28px 23px;font-size:1.25rem}
+#enlarged{width:min(100%,50dvh);min-width:min(220px,100%);margin:auto}
+#codeHint{font-size:.94rem;line-height:1.65;margin:14px auto 18px;color:#ced5de}
+#saveBig{margin:0 auto;max-width:250px;height:46px}
+.code-card .see-work{display:block;margin:12px auto 0}
+@media(max-width:865px){
+ #community{width:min(94vw,570px)}
+ .invite-panel{padding:31px clamp(21px,5.2vw,36px) 20px;grid-template-columns:minmax(0,1fr);grid-template-areas:'lead' 'codes' 'skip';gap:19px}
+ .community-tag,.dy-id{justify-content:center}
+ .community-tag{font-size:.88rem}
+ #creator{text-align:center;margin:6px 0 12px;font-size:clamp(2.05rem,8.8vw,2.7rem)}
+ #inviteText{line-height:1.65}
+ .dy-id{margin-top:10px}
+ .qr-pair{padding-top:20px;border-top:1px solid #ffffff24;gap:clamp(14px,4vw,26px)}
+ .channel h3{font-size:1.07rem;gap:7px}
+ .scan{margin-top:13px}
+ .scan-hint{margin:10px 0 12px;font-size:.88rem}
+ .see-work{justify-self:center;line-height:1.48}
+}
+@media(max-width:495px){
+ .invite-panel{padding:21px 17px 14px;gap:13px}
+ .invite-close{width:33px;height:33px;right:9px;top:9px}
+ .qr-pair{padding-top:16px}
+ .channel h3{font-size:1.03rem;gap:5px}
+ .channel h3 svg{width:21px;height:21px}
+ .scan-hint{font-size:.845rem}
+ .scan-hint span:first-child{display:none}.scan-hint span+span{display:inline}
+ .qr-pair .btn{font-size:.895rem;gap:5px;padding:0 4px}
+ .community-tag .bars{width:15px;height:12px}
+}
+@media(max-width:375px){
+ .invite-panel{padding:17px 12px 10px;gap:10px}.qr-pair{gap:12px;padding-top:12px}
+ .channel h3{font-size:.95rem}.scan-hint{font-size:.79rem;margin:9px 0 10px}
+ .qr-pair .btn svg{display:none}#inviteText{font-size:.949rem;line-height:1.6}
+ .dy-id{margin-top:7px}.scan{margin-top:10px}
+}
+@media(max-height:490px) and (min-width:866px){.invite-panel{padding-top:35px;padding-bottom:25px}.scan{width:min(100%,48dvh)}}
+@media(prefers-reduced-motion:reduce){#community[open],#codeView[open]{animation:none}}
+.info p.inapp-note{display:block;color:#d9dbdc;font-size:.875rem;margin:10px 0;line-height:1.55}#fast,#download{text-decoration:none;cursor:pointer}</style>
+</head>
+<body>
+<header id="top">
+<a class="brand" href="#top" aria-label="HS Studio 首页"><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M1 11 20 1 39 11 20 21ZM1 15 20 25 39 15V21L20 31 1 21ZM1 25 20 35 39 25V31L20 40 1 31Z"/></svg><b>HS STUDIO</b></a>
+<nav aria-label="主导航"><a href="#top">作品图集</a><a href="#study">制作拆解</a><a href="#setup">安装使用</a><button type="button" class="join-dy" aria-haspopup="dialog" aria-controls="community">美术社区</button></nav>
+<a class="topdl" id="fast" href="hard-surface-studio.zip" download="hard-surface-studio.zip"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h10l6 6v14H4zM14 2v6h6M7 13h10M7 17h7"/></svg>下载完整包</a>
+</header>
+<main>
+<section class="hero" id="gallery" aria-label="Redemptor X 机甲作品图集">
+<div class="main">
+<div id="visual" class="visual front">
+<div class="shot">
+<img id="scene" src="front_beauty.webp" fetchpriority="high" alt="Redemptor X · 整机正面" draggable="false">
+<button class="mark gun" data-idx="5" aria-label="查看炮臂特写"><span>炮臂特写</span></button>
+<button class="mark chest" data-idx="4" aria-label="查看胸甲特写"><span>胸甲特写</span></button>
+<button class="mark leg" data-idx="7" aria-label="查看胫甲特写"><span>胫甲特写</span></button>
+</div>
+</div>
+<div class="info">
+<div class="heading">
+<div class="overline"><span class="bars"></span>CODEX SKILL <i>V1.2</i></div>
+<h1><svg class="title" viewBox="0 0 561 100" fill="currentColor" fill-rule="evenodd" role="img" aria-label="Redemptor X">
+<defs>
+<path id="letterR" d="M0 0H37L48 11V44L40 52L48 60V100H32V63L28 59H16V100H0ZM16 14V45H28L32 41V18L28 14Z"/>
+<path id="letterE" d="M0 0H41V14H16V42H37V56H16V86H41V100H0Z"/>
+<path id="letterD" d="M0 0H36L48 12V88L36 100H0ZM16 14V86H27L32 81V19L27 14Z"/>
+<path id="letterM" d="M0 0H20L30 54L40 0H60V100H46V39L35 94H25L14 39V100H0Z"/>
+<path id="letterP" d="M0 0H37L48 11V50L37 61H16V100H0ZM16 14V47H28L32 43V18L28 14Z"/>
+<path id="letterT" d="M0 0H46V14H31V100H15V14H0Z"/>
+<path id="letterO" d="M11 0H37L48 11V89L37 100H11L0 89V11ZM20 14 16 18V82L20 86H28L32 82V18L28 14Z"/>
+</defs>
+<g transform="translate(7) skewX(-4)">
+<use href="#letterR"/><use href="#letterE" x="54"/><use href="#letterD" x="101"/><use href="#letterE" x="155"/><use href="#letterM" x="202"/><use href="#letterP" x="268"/><use href="#letterT" x="320"/><use href="#letterO" x="371"/><use href="#letterR" x="425"/>
+<path transform="translate(493)" fill="#ff5535" d="M0 0H19L30 33L41 0H60L40 49L60 100H41L30 66L19 100H0L20 49Z"/>
+</g>
+</svg>硬表面建模技能包</h1>
+</div>
+<div class="copyblock">
+<p>把你的参考图做成可编辑的 Blender 模型。<br>从关节装配到漆面磨损，跟着这台机甲逐步拆解。</p>
+<div class="actions">
+<a class="btn primary" id="download" href="hard-surface-studio.zip" download="hard-surface-studio.zip"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h10l6 6v14H4zM14 2v6h6M7 13h10M7 17h7"/></svg>下载技能包</a>
+<a class="btn secondary" href="Redemptor_X_Enamel.blend" download aria-label="单独下载 Blender 工程"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 1 10 5.5v11L12 23 2 17.5v-11ZM12 23V12L2 6.5M12 12l10-5.5M7 3.8l10 5.5"/></svg>Blender 工程</a>
+</div>
+<div class="specs"><span>ZIP 41.3 MiB</span><i></i><span>Blender 5.2</span><i></i><span>9 张渲染图</span></div>
+</div>
+</div>
+<div class="infobar" aria-live="polite"><em><b id="counter">01</b> / 09</em><span id="caption">整机正面</span><button class="expand" aria-label="放大查看" id="expand"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button></div>
+</div>
+<div class="film"><div class="strip" role="group" aria-label="选择渲染视角" id="strip">
+<button class="thumb" aria-label="整机正面" aria-pressed="true" data-frame="01"><img alt="" src="front_beauty.thumb.webp" decoding="async" fetchpriority="low"><span>正面</span></button>
+<button class="thumb" aria-label="整机背面" aria-pressed="false" data-frame="02"><img alt="" src="back_beauty.thumb.webp" decoding="async" fetchpriority="low"><span>背面</span></button>
+<button class="thumb" aria-label="斜侧全身" aria-pressed="false" data-frame="15"><img alt="" src="hero_beauty.thumb.webp" decoding="async" fetchpriority="low"><span>斜侧</span></button>
+<button class="thumb" aria-label="双层翼徽" aria-pressed="false" data-frame="16"><img alt="" src="crest_beauty.thumb.webp" decoding="async" fetchpriority="low"><span>翼徽</span></button>
+<button class="thumb" aria-label="胸甲与观察窗" aria-pressed="false" data-frame="17"><img alt="" src="chest_beauty.thumb.webp" decoding="async" fetchpriority="low"><span>胸甲</span></button>
+<button class="thumb" aria-label="等离子炮臂" aria-pressed="false" data-frame="18"><img alt="" src="plasma_beauty.thumb.webp" decoding="async" fetchpriority="low"><span>炮臂</span></button>
+<button class="thumb" aria-label="四指机械爪" aria-pressed="false" data-frame="19"><img alt="" src="claw_beauty.thumb.webp" decoding="async" fetchpriority="low"><span>机械爪</span></button>
+<button class="thumb" aria-label="胫甲与膝关节" aria-pressed="false" data-frame="20"><img alt="" src="leg_beauty.thumb.webp" decoding="async" fetchpriority="low"><span>胫甲</span></button>
+<button class="thumb" aria-label="背部动力舱" aria-pressed="false" data-frame="21"><img alt="" src="reactor_beauty.thumb.webp" decoding="async" fetchpriority="low"><span>动力舱</span></button>
+</div></div>
+</section>
+<section class="section study" id="study">
+<figure><img id="studyPic" alt="双层翼徽" src="crest_beauty.webp" loading="lazy"><figcaption id="legend">Frame 16　/　双层翼徽</figcaption></figure>
+<div>
+<div class="chapter">Breakdown</div>
+<h2>机甲制作拆解</h2>
+<details open data-idx="3"><summary>翼徽的立体层次</summary><p>切到第 16 帧，关闭辉光。看羽片交叠处留下的窄阴影，再看骷髅的眼窝。给羽片分出前后两层，让每片边缘都能接住光，最后只在凹处积灰。</p></details>
+<details data-idx="6"><summary>机械爪的关节与间隙</summary><p>切到第 19 帧，沿每根手指从指根看到指尖。先看四根手指围出的空隙，再转到侧面，检查弯曲时外壳是否会撞上掌盘。</p></details>
+<details data-idx="4"><summary>红漆下的金属</summary><p>切到第 17 帧，复制一份胸甲材质。把擦痕留在凸边和紧固件周围，分别调节漆面和裸露金属的粗糙度。保持灯光不动，比较两次渲染的高光宽度。</p></details>
+<details data-idx="8"><summary>背部动力舱的装配</summary><p>切到第 21 帧，暂时隐藏编号 80 的特效集合。沿排气管向下找接口，检查检修盖、换热器和线束的遮挡关系。再切到第 22 至 24 帧，从斜角复查。</p></details>
+</div>
+</section>
+<section class="section guide" id="setup"><div>
+<div class="chapter">Quick start</div><h2>在 Codex 中使用</h2>
+<p>下载技能包并解压，把 <code>hard-surface-studio</code> 文件夹放入 <code>~/.codex/skills/</code>，重启 Codex。上传自己的参考图，复制示例指令开始建模。</p>
+<p>只看案例时，用 Blender 5.2 打开工程，按数字键盘 0 进入相机视图。时间轴上的 24 帧对应 24 个静态机位。离线图集在 <code>assets/Review.html</code>。</p>
+</div>
+<div class="prompt"><div class="row"><b>新项目示例指令</b><button id="copy"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3H16V5"/></svg><span>复制指令</span></button></div>
+<div id="prompt"><b>$hard-surface-studio</b> 按上传的参考图制作可编辑的 Blender 硬表面模型。第一轮就带材质渲染正面、侧面和背面，检查比例、承重和分件。区分烤漆、裸金属和橡胶，按接触位置做磨损。用相同机位复查，交付 .blend 工程、彩色全景、局部特写和回读报告，注明推断和未验证的部分。</div>
+</div>
+</section>
+</main>
+<footer><span>Redemptor X　机甲临摹研究　·　参考作品 <a href="https://www.artstation.com/artwork/8wG2PO" target="_blank" rel="noopener noreferrer">Enclave Interactive</a></span><div class="tools"><button type="button" class="join-dy" aria-haspopup="dialog" aria-controls="community">美术社区</button><a href="SHA256.txt" target="_blank" rel="noopener">ZIP 校验码</a><a href="#top">回到顶部</a></div></footer>
+<dialog id="community" aria-labelledby="creator" aria-describedby="inviteText" autofocus>
+ <div class="invite-panel">
+  <button class="invite-close" type="button" aria-label="关闭社区窗口"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  <div class="invite-lead">
+   <div class="community-tag"><span class="bars" aria-hidden="true"></span>游戏美术社区</div>
+   <h2 id="creator">谦的<span>AI</span>游戏</h2>
+   <p id="inviteText">关注我的抖音，获取更多优质开源 Skill。欢迎来群里晒作品、聊工作流，和同行互相支招，一起探索 AI 时代美术师的新方向。</p>
+   <div class="dy-id">抖音号 <b id="douyinID">lyhwangyi</b>
+    <button id="copyAccount" type="button" aria-label="复制抖音号"><svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3H16V5"/></svg><span aria-live="polite">复制</span></button>
+   </div>
+  </div>
+  <div class="qr-pair">
+   <div class="channel">
+    <h3><svg width="22" height="24" viewBox="0 0 26 28" aria-hidden="true"><defs><path id="note" d="M14 2h4.3c.1 3.2 2.4 5.7 5.8 6v4.5a11 11 0 0 1-5.8-1.9v8a8.1 8.1 0 1 1-9.4-8v4.6a3.7 3.7 0 1 0 5.1 3.5z"/></defs><use href="#note" fill="#21edf2" x="-1.5" y="-1"/><use href="#note" fill="#fe2259" x="1.3" y="1.1"/><use href="#note" fill="white"/></svg>抖音关注</h3>
+    <button class="scan" aria-label="放大抖音码" type="button" aria-haspopup="dialog" aria-controls="codeView"><span class="crop douyin"><img src="qian-douyin.png" width="1219" height="1820" alt="谦的AI游戏抖音码" fetchpriority="high"></span></button>
+    <p class="scan-hint"><span>打开抖音扫一扫</span><span>点击放大抖音码</span></p>
+    <a id="qrSave" class="btn secondary" href="qian-douyin.png" download="谦的AI游戏-抖音码.png"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.65"/><path d="m3 17 5-4 3 2 5-5 5 5"/></svg>保存抖音码</a>
+   </div>
+   <div class="channel">
+    <h3><svg width="27" height="24" viewBox="0 0 32 27" fill="#39dc88" aria-hidden="true"><path d="M10 1C4.6 1 .4 4.9.4 9.5c0 2.5 1.3 4.8 3.7 6.5l-.9 3.5 4-2.1c1.3.4 2.6.6 3.8.5-.5-6.2 5-10.8 11-10C21 3.6 16.9 1 10 1Z"/><path d="M31.6 16.9c0-4.3-4.1-7.8-9.6-7.8s-9.5 3.5-9.5 7.8c0 4.4 4.3 7.9 9.5 7.9 1.5 0 2.5-.2 3.5-.5l3.7 2-.9-3.2a7.7 7.7 0 0 0 3.3-6.2Z"/><g fill="#11231b"><circle cx="7" cy="7.4" r="1.3"/><circle cx="14.5" cy="7.4" r="1.3"/><circle cx="18.8" cy="15" r="1.1"/><circle cx="25.4" cy="15" r="1.1"/></g></svg>行业交流群</h3>
+    <button class="scan" aria-label="放大微信行业交流群二维码" type="button" aria-haspopup="dialog" aria-controls="codeView"><span class="crop wechat"><img src="industry-wechat.png" width="1146" height="1611" alt="行业交流群的微信群二维码" fetchpriority="high"></span></button>
+    <p class="scan-hint" id="validity" data-until="2027-01-05T00:00:00+08:00">微信扫码 · 1月5日前有效</p>
+    <a id="groupSave" class="btn primary" href="industry-wechat.png" download="行业交流群-微信群码.png"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.65"/><path d="m3 17 5-4 3 2 5-5 5 5"/></svg>保存微信群码</a>
+   </div>
+  </div>
+  <button type="button" class="see-work">继续浏览作品</button>
+ </div>
+</dialog>
+<dialog id="codeView" aria-labelledby="codeTitle" autofocus>
+ <div class="code-card">
+  <button class="invite-close" type="button" aria-label="关闭大码"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  <h3 id="codeTitle"></h3>
+  <div id="enlarged"></div>
+  <p id="codeHint"></p>
+  <a class="btn primary" href="industry-wechat.png" download id="saveBig"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.65"/><path d="m3 17 5-4 3 2 5-5 5 5"/></svg><span>保存原图</span></a>
+  <button type="button" class="see-work">返回社区</button>
+ </div>
+</dialog>
+<dialog id="zoom" aria-label="渲染图大图">
+<button class="close" aria-label="关闭大图"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4L20 20M4 20L20 4"/></svg></button>
+<img id="larger" alt="整机正面">
+<div class="row"><button id="previous">上一张</button><span id="zlabel" aria-live="polite"></span><button id="next">下一张</button><a download id="original" href="front_beauty.png">下载原图</a></div>
+</dialog>
+<div id="status" role="status" aria-live="polite"></div>
+<script>
+const byId=id=>document.getElementById(id);
+const strip=byId('strip'), views=[...strip.children], visual=byId('visual'),zoom=byId('zoom'),scene=byId('scene');
+const src=i=>views[i].querySelector('img').getAttribute('src').replace('.thumb.webp','.webp'), label=i=>views[i].getAttribute('aria-label');
+let pos=0;
+function full(){
+ byId('larger').src=src(pos).replace('.webp','.png');byId('larger').alt=label(pos);
+ byId('zlabel').textContent=String(pos+1).padStart(2,'0')+' / 09　'+label(pos);
+ byId('original').href=src(pos).replace('.webp','.png');
+}
+function select(i,focus=false){
+ pos=(i+views.length)%views.length;
+ const v=views[pos];
+ views.forEach(t=>t.setAttribute('aria-pressed',String(t===v)));
+ visual.className='visual'+(pos===0?' front':pos===1?' back':pos===2?' angle':' detail');
+ scene.src=src(pos);scene.alt='Redemptor X · '+label(pos);
+ void scene.offsetWidth;
+ visual.classList.add('changing');
+ byId('caption').textContent=label(pos);
+ byId('counter').textContent=String(pos+1).padStart(2,'0');
+ if(zoom.open)full();
+ const b=v.getBoundingClientRect(),s=strip.getBoundingClientRect();
+ if(b.left<s.left+5||b.right>s.right-5)strip.scrollBy({left:b.left-s.left-s.width/2+b.width/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ if(focus)v.focus({preventScroll:true});
+}
+views.forEach((v,i)=>v.onclick=()=>{
+ select(i);
+ if(visual.getBoundingClientRect().top < -22)visual.scrollIntoView({block:'start'});
+});
+document.querySelectorAll('.mark').forEach(b=>b.onclick=()=>select(+b.dataset.idx,true));
+byId('expand').onclick=()=>{full();zoom.showModal()};
+zoom.querySelector('button.close').onclick=()=>zoom.close();
+byId('previous').onclick=()=>select(pos-1);
+byId('next').onclick=()=>select(pos+1);
+document.addEventListener('keydown',e=>{
+ if(!zoom.open&&!byId('gallery').contains(e.target))return;
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ e.preventDefault();select(pos+(e.key==='ArrowLeft'?-1:1),!zoom.open);
+});
+for(const area of [visual,byId('larger')]){
+ let x,y;
+ area.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+ area.addEventListener('touchend',e=>{
+ const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;
+ if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.5)select(pos+(dx<0?1:-1));
+ },{passive:true});
+}
+const partsUI=[...document.querySelectorAll('details')];
+partsUI.forEach(item=>item.addEventListener('toggle',()=>{
+ if(!item.open)return;
+ partsUI.forEach(s=>{if(s!==item)s.open=false});
+ let i=+item.dataset.idx;
+ byId('studyPic').src=src(i);byId('studyPic').alt=label(i);
+ byId('legend').textContent='Frame '+views[i].dataset.frame+'　/　'+label(i);
+}));
+
+byId('copy').onclick=async()=>{
+ const text=byId('prompt'),msg=byId('copy').querySelector('span');
+ try{await navigator.clipboard.writeText(text.textContent);msg.textContent='已复制'}
+ catch{const r=document.createRange();r.selectNodeContents(text);window.getSelection().removeAllRanges();window.getSelection().addRange(r);msg.textContent='已选中，请复制'}
+ setTimeout(()=>msg.textContent='复制指令',2600);
+};
+
+const invite=byId('community'), accountId=byId('douyinID'), copyAccount=byId('copyAccount');
+let copyTimer;
+function showInvite(){
+ refreshDeadline();if(largeQr.open)largeQr.close();if(invite.open)return;
+ if(zoom.open)zoom.close();
+ invite.showModal();
+ invite.scrollTop=0;
+}
+function hideInvite(){invite.close()}
+invite.querySelector('.invite-close').onclick=hideInvite;
+invite.querySelector('.see-work').onclick=hideInvite;
+invite.addEventListener('click',e=>{
+ if(e.target!==invite)return;
+ const r=invite.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)hideInvite();
+});
+document.querySelectorAll('.join-dy').forEach(b=>b.addEventListener('click',showInvite));
+copyAccount.onclick=async()=>{
+ const msg=copyAccount.querySelector('span');
+ let ok=false;
+ try{await navigator.clipboard.writeText(accountId.textContent.trim());ok=true}
+ catch{
+  const s=window.getSelection(),r=document.createRange();
+  r.selectNodeContents(accountId);s.removeAllRanges();s.addRange(r);
+  try{ok=document.execCommand('copy')}catch{}
+  if(ok)s.removeAllRanges();
+ }
+ msg.textContent=ok?'已复制':'请手动复制';
+ clearTimeout(copyTimer);
+ copyTimer=setTimeout(()=>{msg.textContent='复制'},2600);
+};
+const groupDate=byId('validity'),largeQr=byId('codeView');
+const hasExpired=()=>Date.now()>=Date.parse(groupDate.dataset.until);
+function refreshDeadline(){
+ const short=matchMedia('(max-width:495px)').matches;
+ groupDate.textContent=hasExpired()?(short?'失效请私信抖音':'群码如失效，请私信抖音'):(short?'1月5日前有效':'微信扫码 · 1月5日前有效');
+}
+refreshDeadline();
+matchMedia('(max-width:495px)').addEventListener?.('change',refreshDeadline);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDeadline()});
+document.querySelectorAll('.channel').forEach(cell=>{
+ const save=cell.querySelector('a'), trigger=cell.querySelector('button.scan');
+ trigger.onclick=()=>{
+  const group=save.id==='groupSave';
+  byId('codeTitle').textContent=group?'行业交流群':'谦的AI游戏';
+  byId('enlarged').replaceChildren(trigger.firstElementChild.cloneNode(true));
+  byId('codeHint').textContent=group?(hasExpired()?'群码如已失效，请在抖音私信「谦的AI游戏」获取新码。':'用微信扫一扫，加入 AI 游戏交流群。群码 1 月 5 日前有效。'):'用抖音扫一扫，或搜索抖音号 '+accountId.textContent+'。';
+  const target=byId('saveBig');
+  target.href=save.href;
+  target.download=save.download;
+  target.querySelector('span').textContent=save.textContent;
+  largeQr.showModal();
+  largeQr.scrollTop=0;
+ };
+});
+largeQr.querySelectorAll('button').forEach(btn=>btn.onclick=()=>largeQr.close());
+largeQr.addEventListener('click',e=>{
+ if(e.target!==largeQr)return;
+ const b=largeQr.getBoundingClientRect();
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)largeQr.close();
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)showInvite()});
+showInvite();
+
+if(/MicroMessenger|QQ\/|Aweme|Bytedance/i.test(navigator.userAgent)){
+ const info=document.createElement('p');
+ info.className='inapp-note';
+ info.textContent='如果下载没有开始，请在右上角菜单中选择“在浏览器打开”。';
+ document.querySelector('.copyblock').append(info);
+}
+</script></body></html>
